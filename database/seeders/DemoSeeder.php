@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Niveau;
 use App\Models\Epreuve;
 use App\Models\Filiere;
 use App\Models\FiliereMatiere;
@@ -61,13 +62,16 @@ class DemoSeeder extends Seeder
                     'matiere_id' => $matiere->id,
                 ]);
 
-                $this->ensureEpreuve(
-                    $disk,
-                    $matiere,
-                    $association,
-                    $numeroFiliere,
-                    $numeroMatiere,
-                );
+                foreach (Niveau::cases() as $niveau) {
+                    $this->ensureEpreuve(
+                        $disk,
+                        $niveau,
+                        $matiere,
+                        $association,
+                        $numeroFiliere,
+                        $numeroMatiere,
+                    );
+                }
             }
         }
     }
@@ -77,34 +81,38 @@ class DemoSeeder extends Seeder
      */
     private function ensureEpreuve(
         Filesystem $disk,
+        Niveau $niveau,
         Matiere $matiere,
         FiliereMatiere $association,
         int $numeroFiliere,
         int $numeroMatiere,
     ): void {
         $titre = sprintf('Épreuve Filière %d — %s %d', $numeroFiliere, $matiere->nom, self::ANNEE);
+        $nomFichier = $niveau === Niveau::L1
+            ? sprintf('demo-f%d-m%d.pdf', $numeroFiliere, $numeroMatiere)
+            : sprintf('demo-%s-f%d-m%d.pdf', strtolower($niveau->value), $numeroFiliere, $numeroMatiere);
         $fichier = sprintf(
-            '%s/%d/demo-f%d-m%d.pdf',
+            '%s/%d/%s',
             config('epreuves.directory'),
             self::ANNEE,
-            $numeroFiliere,
-            $numeroMatiere,
+            $nomFichier,
         );
 
         $epreuve = Epreuve::firstOrCreate(
             [
                 'filiere_matiere_id' => $association->id,
-                'titre' => $titre,
+                'niveau' => $niveau,
                 'annee' => self::ANNEE,
             ],
             [
+                'titre' => $titre,
                 'fichier' => $fichier,
-                'nom_original' => basename($fichier),
+                'nom_original' => $nomFichier,
             ],
         );
 
         if (! $disk->exists($epreuve->fichier)) {
-            $libelle = sprintf('Epreuve F%d M%d %d', $numeroFiliere, $numeroMatiere, self::ANNEE);
+            $libelle = sprintf('%s — Epreuve F%d M%d %d', $niveau->value, $numeroFiliere, $numeroMatiere, self::ANNEE);
             $disk->put($epreuve->fichier, $this->pdf($libelle));
         }
     }

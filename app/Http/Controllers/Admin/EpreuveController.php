@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Niveau;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEpreuveRequest;
 use App\Http\Requests\UpdateEpreuveRequest;
@@ -30,11 +31,23 @@ class EpreuveController extends Controller
             $query->where('filiere_matiere_id', $associationId);
         }
 
-        $epreuves = $query->orderByDesc('annee')->orderBy('titre')->paginate(15);
+        $niveau = $request->enum('niveau', Niveau::class);
+
+        if ($niveau !== null) {
+            $query->where('niveau', $niveau->value);
+        }
+
+        $epreuves = $query
+            ->orderByDesc('annee')
+            ->orderBy('titre')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.epreuves.index', [
             'epreuves' => $epreuves,
             'associationId' => $associationId,
+            'niveau' => $niveau,
+            'niveaux' => Niveau::options(),
         ]);
     }
 
@@ -43,8 +56,10 @@ class EpreuveController extends Controller
         return view('admin.epreuves.create', [
             'epreuve' => new Epreuve([
                 'filiere_matiere_id' => $request->integer('association') ?: null,
+                'niveau' => Niveau::L1,
             ]),
             'associations' => $this->associationOptions(),
+            'niveaux' => Niveau::options(),
         ]);
     }
 
@@ -61,6 +76,7 @@ class EpreuveController extends Controller
             'filiere_matiere_id' => (int) $data['filiere_matiere_id'],
             'titre' => $data['titre'],
             'annee' => (int) $data['annee'],
+            'niveau' => $data['niveau'],
             'fichier' => $chemin,
             'nom_original' => $fichier->getClientOriginalName(),
         ]);
@@ -73,6 +89,7 @@ class EpreuveController extends Controller
         return view('admin.epreuves.edit', [
             'epreuve' => $epreuve,
             'associations' => $this->associationOptions(),
+            'niveaux' => Niveau::options(),
         ]);
     }
 
@@ -84,6 +101,7 @@ class EpreuveController extends Controller
             'filiere_matiere_id' => (int) $data['filiere_matiere_id'],
             'titre' => $data['titre'],
             'annee' => (int) $data['annee'],
+            'niveau' => $data['niveau'],
         ];
 
         $ancienFichier = $epreuve->fichier;

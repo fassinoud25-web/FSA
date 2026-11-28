@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Niveau;
 use App\Models\Epreuve;
 use App\Models\Filiere;
 use App\Models\FiliereMatiere;
@@ -36,7 +37,7 @@ class DemoSeederTest extends TestCase
 
         $epreuves = Epreuve::all();
 
-        $this->assertCount(9, $epreuves);
+        $this->assertCount(45, $epreuves);
         $epreuves->each(function (Epreuve $epreuve): void {
             Storage::disk(config('epreuves.disk'))->assertExists($epreuve->fichier);
         });
@@ -45,6 +46,17 @@ class DemoSeederTest extends TestCase
             '%PDF-',
             Storage::disk(config('epreuves.disk'))->get($epreuves->first()->fichier),
         );
+    }
+
+    public function test_demo_seeder_creates_nine_epreuves_for_each_level(): void
+    {
+        Storage::fake(config('epreuves.disk'));
+
+        $this->seed(DemoSeeder::class);
+
+        foreach (Niveau::cases() as $niveau) {
+            $this->assertSame(9, Epreuve::where('niveau', $niveau->value)->count());
+        }
     }
 
     public function test_demo_seeder_keeps_the_same_catalog_on_a_second_run(): void
@@ -57,7 +69,7 @@ class DemoSeederTest extends TestCase
         $this->assertSame(3, Filiere::count());
         $this->assertSame(3, Matiere::count());
         $this->assertSame(9, FiliereMatiere::count());
-        $this->assertSame(9, Epreuve::count());
+        $this->assertSame(45, Epreuve::count());
     }
 
     public function test_seeded_catalog_is_browsable_and_downloadable(): void

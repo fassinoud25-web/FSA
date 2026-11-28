@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Niveau;
 use App\Models\Epreuve;
 use App\Models\Filiere;
 use App\Models\FiliereMatiere;
@@ -68,6 +69,86 @@ class PublicBrowseTest extends TestCase
             ->assertOk()
             ->assertSee('alt="Épreuves FSA"', false)
             ->assertSee(asset('images/fsa-uac.png'));
+    }
+
+    public function test_home_renders_cycle_chevrons_and_level_links(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Licences')
+            ->assertSee('Masters')
+            ->assertSee('data-bs-toggle="collapse"', false)
+            ->assertSee(route('home', ['niveau' => 'L1']))
+            ->assertSee(route('home', ['niveau' => 'M2']));
+    }
+
+    public function test_home_filters_filieres_and_counts_by_level(): void
+    {
+        $filiereL1 = Filiere::factory()->create(['nom' => 'Filière L1', 'slug' => 'filiere-l1']);
+        $filiereM1 = Filiere::factory()->create(['nom' => 'Filière M1', 'slug' => 'filiere-m1']);
+        $matiere = Matiere::factory()->create(['code' => 'TEST1']);
+        $associationL1 = FiliereMatiere::factory()->for($filiereL1)->for($matiere)->create();
+        $associationM1 = FiliereMatiere::factory()->for($filiereM1)->for($matiere)->create();
+
+        Epreuve::factory()->create(['filiere_matiere_id' => $associationL1->id, 'niveau' => Niveau::L1]);
+        Epreuve::factory()->create(['filiere_matiere_id' => $associationM1->id, 'niveau' => Niveau::M1]);
+
+        $this->get(route('home', ['niveau' => 'L1']))
+            ->assertOk()
+            ->assertSee('Filière L1')
+            ->assertSee(route('filieres.show', ['filiere' => $filiereL1, 'niveau' => 'L1']))
+            ->assertDontSee('Filière M1');
+    }
+
+    public function test_home_returns_not_found_for_an_invalid_level(): void
+    {
+        $this->get(route('home', ['niveau' => 'L9']))
+            ->assertNotFound();
+    }
+
+    public function test_filiere_page_hides_matieres_without_epreuves_at_the_level(): void
+    {
+        $filiere = Filiere::factory()->create(['slug' => 'genie-informatique']);
+        $matiereL1 = Matiere::factory()->create(['nom' => 'Algorithmique', 'code' => 'ALGO1']);
+        $matiereM1 = Matiere::factory()->create(['nom' => 'Réseaux', 'code' => 'RES1']);
+        $associationL1 = FiliereMatiere::factory()->for($filiere)->for($matiereL1)->create();
+        $associationM1 = FiliereMatiere::factory()->for($filiere)->for($matiereM1)->create();
+
+        Epreuve::factory()->create(['filiere_matiere_id' => $associationL1->id, 'niveau' => Niveau::L1]);
+        Epreuve::factory()->create(['filiere_matiere_id' => $associationM1->id, 'niveau' => Niveau::M1]);
+
+        $this->get(route('filieres.show', ['filiere' => $filiere, 'niveau' => 'L1']))
+            ->assertOk()
+            ->assertSee('Algorithmique')
+            ->assertDontSee('Réseaux')
+            ->assertSee(route('home', ['niveau' => 'L1']));
+    }
+
+    public function test_matiere_page_shows_only_the_requested_level_and_keeps_it_in_links(): void
+    {
+        $filiere = Filiere::factory()->create(['slug' => 'genie-informatique']);
+        $matiere = Matiere::factory()->create(['code' => 'ALGO1']);
+        $association = FiliereMatiere::factory()->for($filiere)->for($matiere)->create();
+
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Sujet L1',
+            'annee' => 2024,
+            'niveau' => Niveau::L1,
+        ]);
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Sujet M1',
+            'annee' => 2024,
+            'niveau' => Niveau::M1,
+        ]);
+
+        $this->get(route('filieres.matieres.show', [$filiere, $matiere, 'niveau' => 'L1']))
+            ->assertOk()
+            ->assertSee('Sujet L1')
+            ->assertDontSee('Sujet M1')
+            ->assertSee('L1')
+            ->assertSee(route('filieres.show', ['filiere' => $filiere, 'niveau' => 'L1']));
     }
 
     public function test_unknown_filiere_returns_not_found(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\Niveau;
 use App\Models\Epreuve;
 use App\Models\Filiere;
 use App\Models\FiliereMatiere;
@@ -24,6 +25,7 @@ class EpreuveControllerTest extends TestCase
             'filiere_matiere_id' => $association->id,
             'titre' => 'Sujet interdit',
             'annee' => 2024,
+            'niveau' => 'L1',
             'fichier' => UploadedFile::fake()->create('sujet.pdf', 10, 'application/pdf'),
         ])->assertRedirect(route('admin.login'));
 
@@ -60,6 +62,7 @@ class EpreuveControllerTest extends TestCase
             'filiere_matiere_id' => $association->id,
             'titre' => 'Épreuve de test',
             'annee' => 2024,
+            'niveau' => 'M1',
             'fichier' => UploadedFile::fake()->create('sujet.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('admin.epreuves.index'));
 
@@ -69,6 +72,7 @@ class EpreuveControllerTest extends TestCase
             'id' => $epreuve->id,
             'filiere_matiere_id' => $association->id,
             'annee' => 2024,
+            'niveau' => 'M1',
             'nom_original' => 'sujet.pdf',
         ]);
         Storage::disk(config('epreuves.disk'))->assertExists($epreuve->fichier);
@@ -85,6 +89,7 @@ class EpreuveControllerTest extends TestCase
             'filiere_matiere_id' => $association->id,
             'titre' => 'Faux PDF',
             'annee' => 2024,
+            'niveau' => 'L1',
             'fichier' => UploadedFile::fake()->create('sujet.txt', 10, 'text/plain'),
         ])->assertSessionHasErrors('fichier');
 
@@ -112,6 +117,7 @@ class EpreuveControllerTest extends TestCase
             'filiere_matiere_id' => $association->id,
             'titre' => 'Titre modifié',
             'annee' => 2024,
+            'niveau' => 'L1',
             'fichier' => UploadedFile::fake()->create('nouveau.pdf', 10, 'application/pdf'),
         ])->assertRedirect(route('admin.epreuves.index'));
 
@@ -143,6 +149,110 @@ class EpreuveControllerTest extends TestCase
 
         $this->assertDatabaseMissing('epreuves', ['id' => $epreuve->id]);
         Storage::disk(config('epreuves.disk'))->assertMissing($chemin);
+    }
+
+    public function test_create_form_offers_every_level(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('admin.epreuves.create'))
+            ->assertOk()
+            ->assertSee('name="niveau"', false)
+            ->assertSee('Licence 1')
+            ->assertSee('Master 2');
+    }
+
+    public function test_edit_form_offers_every_level(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $epreuve = Epreuve::factory()->create(['niveau' => Niveau::M2]);
+
+        $this->get(route('admin.epreuves.edit', $epreuve))
+            ->assertOk()
+            ->assertSee('name="niveau"', false)
+            ->assertSee('Licence 1')
+            ->assertSee('Master 2');
+    }
+
+    public function test_store_rejects_a_missing_level(): void
+    {
+        Storage::fake(config('epreuves.disk'));
+        $this->actingAs(User::factory()->create());
+
+        $association = $this->association();
+
+        $this->post(route('admin.epreuves.store'), [
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Sans niveau',
+            'annee' => 2024,
+            'fichier' => UploadedFile::fake()->create('sujet.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors('niveau');
+
+        $this->assertDatabaseCount('epreuves', 0);
+        Storage::disk(config('epreuves.disk'))->assertEmpty();
+    }
+
+    public function test_store_rejects_an_unknown_level(): void
+    {
+        Storage::fake(config('epreuves.disk'));
+        $this->actingAs(User::factory()->create());
+
+        $association = $this->association();
+
+        $this->post(route('admin.epreuves.store'), [
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Niveau invalide',
+            'annee' => 2024,
+            'niveau' => 'L9',
+            'fichier' => UploadedFile::fake()->create('sujet.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors(['niveau' => 'Ce niveau n’est pas valide.']);
+
+        $this->assertDatabaseCount('epreuves', 0);
+        Storage::disk(config('epreuves.disk'))->assertEmpty();
+    }
+
+    public function test_administrator_can_filter_epreuves_by_level(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $association = $this->association();
+
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Sujet L1',
+            'niveau' => Niveau::L1,
+        ]);
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Sujet M1',
+            'niveau' => Niveau::M1,
+        ]);
+
+        $this->get(route('admin.epreuves.index', ['niveau' => 'M1']))
+            ->assertOk()
+            ->assertSee('Sujet M1')
+            ->assertDontSee('Sujet L1');
+    }
+
+    public function test_update_changes_the_level(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $association = $this->association();
+        $epreuve = Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'niveau' => Niveau::L1,
+        ]);
+
+        $this->put(route('admin.epreuves.update', $epreuve), [
+            'filiere_matiere_id' => $association->id,
+            'titre' => 'Niveau modifié',
+            'annee' => 2024,
+            'niveau' => 'M2',
+        ])->assertRedirect(route('admin.epreuves.index'));
+
+        $this->assertDatabaseHas('epreuves', ['id' => $epreuve->id, 'niveau' => 'M2']);
     }
 
     private function association(): FiliereMatiere

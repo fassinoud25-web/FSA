@@ -5,15 +5,27 @@
 @section('content')
     <nav aria-label="Fil d'Ariane" class="mb-3">
         <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Accueil</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('filieres.show', $filiere) }}">{{ $filiere->nom }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('home', $niveau ? ['niveau' => $niveau->value] : []) }}">Accueil</a></li>
+            @if ($niveau)
+                <li class="breadcrumb-item">
+                    <a href="{{ route('home', ['niveau' => $niveau->value]) }}">{{ $niveau->libelle() }}</a>
+                </li>
+            @endif
+            <li class="breadcrumb-item">
+                <a href="{{ route('filieres.show', $niveau ? ['filiere' => $filiere, 'niveau' => $niveau->value] : $filiere) }}">{{ $filiere->nom }}</a>
+            </li>
             <li class="breadcrumb-item active" aria-current="page">{{ $matiere->nom }}</li>
         </ol>
     </nav>
 
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
         <div>
-            <h1 class="h3 mb-1">{{ $matiere->nom }}</h1>
+            <h1 class="h3 mb-1">
+                {{ $matiere->nom }}
+                @if ($niveau)
+                    <span class="badge text-bg-secondary align-middle ms-2">{{ $niveau->value }}</span>
+                @endif
+            </h1>
             <p class="text-body-secondary small mb-0">{{ $filiere->nom }} · Code {{ $matiere->code }}</p>
         </div>
         <span class="badge text-bg-secondary">
@@ -30,6 +42,16 @@
         </p>
     </div>
 
+    @if ($epreuvesCount === 0)
+        <div class="alert alert-info" role="status">
+            @if ($niveau)
+                Aucune épreuve {{ $niveau->value }} n'est encore disponible pour cette matière.
+            @else
+                Aucune épreuve n'est encore disponible pour cette matière.
+            @endif
+        </div>
+    @endif
+
     <div id="aucun-resultat" class="alert alert-info d-none" role="status">Aucune épreuve ne correspond à votre recherche.</div>
 
     @foreach ($epreuvesParAnnee as $annee => $epreuves)
@@ -38,10 +60,13 @@
             <div class="row row-cols-1 row-cols-md-2 g-3">
                 @foreach ($epreuves as $epreuve)
                     <div class="col epreuve-item"
-                         data-search="{{ $epreuve->titre }} {{ $epreuve->annee }}">
+                         data-search="{{ $epreuve->titre }} {{ $epreuve->annee }} {{ $epreuve->niveau->value }}">
                         <div class="card h-100 shadow-sm">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h6 card-title">{{ $epreuve->titre }}</h3>
+                                <h3 class="h6 card-title">
+                                    {{ $epreuve->titre }}
+                                    <span class="badge text-bg-light border ms-1">{{ $epreuve->niveau->value }}</span>
+                                </h3>
                                 <p class="card-text small text-body-secondary mb-3">
                                     PDF · {{ $epreuve->nom_original }}
                                 </p>

@@ -11,6 +11,8 @@
         main { flex: 1 0 auto; }
         .brand-logo { max-height: 2.5rem; width: auto; }
         .footer-logo { max-height: 1.75rem; width: auto; }
+        .chevron { transition: transform .15s ease-in-out; font-size: 1.25rem; line-height: 1; }
+        [aria-expanded="true"] .chevron { transform: rotate(180deg); }
     </style>
     @stack('styles')
 </head>

@@ -1,11 +1,16 @@
 # Épreuves FSA
 
-Bibliothèque publique d’anciens sujets d’examens de la FSA, organisés par **filière → matière → année**. La consultation, la recherche et le téléchargement sont libres, sans compte. L’administration permet de gérer les filières, les matières, leurs associations et les PDF.
+Bibliothèque publique d’anciens sujets d’examens de la FSA, organisés par **cycle → niveau → filière → matière → année**. La consultation, la recherche et le téléchargement sont libres, sans compte. L’administration permet de gérer les filières, les matières, leurs associations et les PDF.
 
 Le design et les décisions du MVP sont décrits dans :
 
 - `docs/design-mvp.md`
 - `docs/implementation-plan.md`
+
+L’ajout des niveaux Licence (L1, L2, L3) et Master (M1, M2) est décrit dans :
+
+- `docs/design-niveaux.md`
+- `docs/implementation-plan-niveaux.md`
 
 ## Prérequis
 
@@ -37,7 +42,7 @@ Pour peupler l’application avec un catalogue de démonstration :
 php artisan db:seed
 ```
 
-Le seeder est idempotent : il crée 3 filières (`Filière A`, `Filière 2`, `Filière 3`), 3 matières (`Matière 1` à `Matière 3`, codes `MAT1` à `MAT3`), associe chaque matière à chaque filière et génère une épreuve PDF de 2024 par association (9 fichiers). Un second passage ne duplique rien et ne recrée que les fichiers manquants.
+Le seeder est idempotent : il crée 3 filières (`Filière A`, `Filière 2`, `Filière 3`), 3 matières (`Matière 1` à `Matière 3`, codes `MAT1` à `MAT3`), associe chaque matière à chaque filière et génère une épreuve PDF de 2024 par couple et par niveau : 9 associations × 5 niveaux (`L1`, `L2`, `L3`, `M1`, `M2`) = **45 fichiers**. Un second passage ne duplique rien et ne recrée que les fichiers manquants.
 
 Lancer le serveur de développement :
 
@@ -65,10 +70,13 @@ Les fichiers sont enregistrés sous `epreuves/{annee}/{nom-aleatoire}.pdf` et ne
 
 ### Public
 
-- `/` : liste des filières avec compteurs
-- `/filieres/{slug}` : matières d’une filière
-- `/filieres/{slug}/matieres/{code}` : épreuves regroupées par année, avec recherche locale insensible à la casse et aux accents
+- `/` : chevrons « Licences » et « Masters » révélant les niveaux, puis liste des filières avec compteurs
+- `/?niveau=L1` : filières filtrées sur un niveau (`L1`, `L2`, `L3`, `M1`, `M2`)
+- `/filieres/{slug}` : matières d’une filière, filtrables avec `?niveau=…`
+- `/filieres/{slug}/matieres/{code}` : épreuves du niveau demandé regroupées par année, avec recherche locale insensible à la casse et aux accents
 - `/telecharger/{epreuve}` : téléchargement du PDF
+
+Le paramètre `niveau` est propagé dans le fil d’Ariane et les liens du parcours. Une valeur inconnue renvoie une erreur 404.
 
 ### Administration
 
@@ -76,7 +84,7 @@ Les fichiers sont enregistrés sous `epreuves/{annee}/{nom-aleatoire}.pdf` et ne
 - `/admin` : tableau de bord
 - `/admin/filieres`, `/admin/matieres`, `/admin/epreuves` : CRUD complet
 
-Une filière ou une matière qui possède encore des épreuves ne peut pas être supprimée. Les associations filière/matière sont gérées depuis la fiche matière.
+Chaque épreuve porte un niveau obligatoire, choisi dans une liste fixe ; la liste des épreuves peut être filtrée par niveau. Une filière ou une matière qui possède encore des épreuves ne peut pas être supprimée. Les associations filière/matière sont gérées depuis la fiche matière.
 
 ## Tests et qualité
 

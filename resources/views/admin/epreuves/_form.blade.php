@@ -52,6 +52,22 @@
     </div>
 
     <div class="mb-3">
+        <label for="niveau" class="form-label">Niveau</label>
+        <select id="niveau" name="niveau" required
+                class="form-select @error('niveau') is-invalid @enderror">
+            @foreach ($niveaux as $valeur => $libelle)
+                <option value="{{ $valeur }}"
+                        @selected(old('niveau', $epreuve->niveau?->value) === $valeur)>
+                    {{ $libelle }}
+                </option>
+            @endforeach
+        </select>
+        @error('niveau')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    <div class="mb-3">
         <label for="fichier" class="form-label">Fichier PDF</label>
         <input type="file" id="fichier" name="fichier" accept="application/pdf,.pdf"
                class="form-control @error('fichier') is-invalid @enderror"

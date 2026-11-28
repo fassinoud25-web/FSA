@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Niveau;
 use Database\Factories\EpreuveFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +20,7 @@ class Epreuve extends Model
         'filiere_matiere_id',
         'titre',
         'annee',
+        'niveau',
         'fichier',
         'nom_original',
     ];
@@ -25,6 +29,7 @@ class Epreuve extends Model
     {
         return [
             'annee' => 'integer',
+            'niveau' => Niveau::class,
         ];
     }
 
@@ -33,6 +38,12 @@ class Epreuve extends Model
         static::deleting(function (Epreuve $epreuve): void {
             Storage::disk(config('epreuves.disk'))->delete($epreuve->fichier);
         });
+    }
+
+    #[Scope]
+    protected function pourNiveau(Builder $query, Niveau $niveau): void
+    {
+        $query->where('niveau', $niveau->value);
     }
 
     public function association(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Niveau;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,7 @@ class StoreEpreuveRequest extends FormRequest
                 'required', 'integer', 'digits:4',
                 'between:1900,'.(now()->year + 1),
             ],
+            'niveau' => ['required', Rule::enum(Niveau::class)],
             'fichier' => [
                 'required', 'file', 'mimes:pdf',
                 'max:'.config('epreuves.max_file_size_kb'),
@@ -51,6 +53,8 @@ class StoreEpreuveRequest extends FormRequest
             'annee.required' => 'L’année est obligatoire.',
             'annee.digits' => 'L’année doit comporter 4 chiffres.',
             'annee.between' => 'L’année doit être comprise entre 1900 et l’année prochaine.',
+            'niveau.required' => 'Choisissez un niveau.',
+            'niveau.enum' => 'Ce niveau n’est pas valide.',
             'fichier.required' => 'Le fichier PDF est obligatoire.',
             'fichier.uploaded' => 'Le téléversement du fichier a échoué. Veuillez réessayer.',
             'fichier.mimes' => 'Le fichier doit être au format PDF.',
