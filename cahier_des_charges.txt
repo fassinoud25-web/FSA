@@ -1,0 +1,361 @@
+--- PAGE 1 ---
+CAHIER DES CHARGES
+ ÉPREUVES FSA
+ Plateforme web de centralisation et de téléchargement
+ des anciennes épreuves universitaires
+Document
+Cahier des charges fonctionnel et technique
+Version
+1.0 — Décisions validées pour le MVP
+Public cible
+Étudiants et administrateurs de la FSA
+Support
+Application web responsive
+Date
+Novembre 2026
+ Document de présentation du projet
+
+--- PAGE 2 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 2
+1. Présentation générale
+Épreuves FSA est une plateforme web destinée à regrouper les anciennes épreuves de la faculté dans un espace
+unique. Les documents sont organisés selon une structure simple : filière, matière, puis année de l'épreuve. Les
+étudiants peuvent consulter et télécharger les fichiers PDF sans créer de compte. L'ajout et la gestion des
+documents sont réservés à un administrateur authentifié.
+1.1. Contexte et problématique
+Les anciennes épreuves peuvent être dispersées dans différents groupes de discussion, appareils personnels ou
+supports de stockage. Cette dispersion rend leur recherche difficile et peut entraîner la perte de documents. La
+plateforme vise à centraliser ces ressources et à faciliter leur accès aux étudiants.
+1.2. Objectif général
+Concevoir et mettre en ligne une plateforme accessible sur ordinateur, tablette et smartphone permettant de
+consulter, rechercher et télécharger les anciennes épreuves de la FSA, avec une administration centralisée.
+1.3. Objectifs spécifiques
+ Centraliser les anciennes épreuves dans une bibliothèque numérique.
+ Organiser les documents par filière, matière et année.
+ Faciliter la recherche d'une filière ou d'une matière.
+ Permettre le téléchargement public des fichiers PDF.
+ Donner à l'administrateur les moyens de gérer les filières, matières et épreuves.
+2. Périmètre du projet
+2.1. Fonctionnalités incluses dans la première version (MVP)
+ Domaine
+Fonctionnalités prévues
+Consultation publique
+Accès sans inscription ; consultation des filières, matières et épreuves.
+Recherche
+Recherche d'une filière ou d'une matière depuis l'interface publique.
+Téléchargement
+Téléchargement libre des fichiers PDF publiés.
+Administration
+Connexion sécurisée ; création, consultation, modification et suppression des
+filières, matières et épreuves.
+Classement
+Regroupement des épreuves par année au sein d'une matière associée à une filière.
+Responsive design
+Affichage adapté aux ordinateurs, tablettes et smartphones.
+2.2. Éléments reportés à une version ultérieure
+Les comptes étudiants, le dépôt de documents par les étudiants, la validation communautaire, les favoris, les
+commentaires, les notifications et les corrigés collaboratifs ne font pas partie du MVP.
+3. Utilisateurs et droits d'accès
+ Profil
+Droits et fonctionnalités
+Étudiant / visiteur
+Accéder au site sans compte ; parcourir les filières et matières ; consulter les
+épreuves disponibles ; télécharger les PDF.
+
+--- PAGE 3 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 3
+Profil
+Droits et fonctionnalités
+Administrateur
+Se connecter à l'espace d'administration ; gérer les filières ; gérer les matières et
+leurs associations ; ajouter, modifier et supprimer les épreuves PDF.
+Règle fondamentale : seul l'administrateur peut ajouter ou modifier les contenus. Les visiteurs disposent
+uniquement des fonctions publiques de consultation et de téléchargement.
+4. Description fonctionnelle
+4.1. Parcours d'un étudiant
+1. L'étudiant ouvre la page d'accueil.
+2. Il choisit une filière ou utilise la barre de recherche.
+3. Il consulte les matières rattachées à cette filière.
+4. Il ouvre une matière et visualise les épreuves disponibles, regroupées par année.
+5. Il sélectionne le document souhaité et le télécharge au format PDF.
+4.2. Parcours de l'administrateur
+1. L'administrateur accède à la page de connexion.
+2. Après authentification, il accède au tableau de bord.
+3. Il crée ou met à jour les filières et les matières.
+4. Il associe les matières aux filières concernées.
+5. Il ajoute une épreuve en renseignant son titre, son année et son fichier PDF.
+6. Il peut modifier ou supprimer une épreuve existante.
+
+--- PAGE 4 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 4
+5. Exigences fonctionnelles détaillées
+ Réf.
+Exigence
+Priorité
+F01
+Afficher la liste des filières disponibles.
+Essentielle
+F02
+Afficher les matières associées à une filière.
+Essentielle
+F03
+Afficher les épreuves d'une matière et les regrouper par année.
+Essentielle
+F04
+Rechercher une filière ou une matière.
+Essentielle
+F05
+Permettre le téléchargement public d'un PDF.
+Essentielle
+F06
+Authentifier l'administrateur.
+Essentielle
+F07
+Créer, modifier et supprimer une filière.
+Essentielle
+F08
+Créer, modifier et supprimer une matière.
+Essentielle
+F09
+Associer une ou plusieurs matières à une ou plusieurs filières.
+Essentielle
+F10
+Ajouter, modifier et supprimer une épreuve PDF.
+Essentielle
+F11
+Valider le type et la taille du fichier envoyé.
+Essentielle
+F12
+Afficher un aperçu PDF dans le navigateur.
+Souhaitable
+F13
+Enregistrer le nombre de téléchargements.
+Évolutive
+6. Règles de gestion
+ Une filière peut être associée à plusieurs matières.
+ Une matière peut être associée à plusieurs filières.
+ Une épreuve appartient à une association précise entre une filière et une matière. Cette règle permet de gérer des
+épreuves distinctes lorsque la même matière existe dans plusieurs filières.
+ Chaque épreuve possède une année obligatoire et un fichier PDF.
+ Les fichiers autres que PDF sont refusés.
+ Seul un administrateur authentifié peut effectuer les opérations de gestion.
+ La suppression d'une épreuve doit également supprimer son fichier du stockage, après vérification de son
+rattachement.
+ Les visiteurs ne peuvent ni déposer ni modifier de documents.
+7. Modèle de données prévisionnel
+La base de données relationnelle comportera les tables suivantes :
+Table
+Principaux champs
+Rôle
+filieres
+id, nom, slug, description, timestamps
+Enregistrer les filières.
+matieres
+id, nom, code, description, timestamps
+Enregistrer les matières.
+filiere_matiere
+id, filiere_id, matiere_id
+Relier les filières aux matières ;
+éviter les associations en double.
+epreuves
+id, filiere_matiere_id, titre, annee, fichier,
+timestamps
+Enregistrer les métadonnées et
+le chemin des PDF.
+
+--- PAGE 5 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 5
+Table
+Principaux champs
+Rôle
+users
+id, name, email, password, timestamps
+Gérer les comptes
+d'administration.
+Relations principales
+ Filière ↔ Matière : relation plusieurs-à-plusieurs via la table filiere_matiere.
+ FiliereMatiere → Épreuves : une association filière-matière peut posséder plusieurs épreuves.
+ Utilisateur : compte utilisé pour accéder à l'administration.
+8. Architecture et technologies
+ Composant
+Technologie retenue
+Utilisation
+Backend
+PHP + Laravel
+Routes, contrôleurs, modèles, validation,
+authentification et gestion des fichiers.
+Frontend
+Blade + HTML + CSS +
+Bootstrap 5
+Pages publiques et interface d'administration
+responsive.
+Interactions
+JavaScript
+Recherche dynamique et interactions d'interface.
+Base de données
+MySQL
+Stockage des filières, matières, associations,
+épreuves et utilisateurs.
+Stockage
+documentaire
+Laravel Storage (espace privé)
+Conservation des fichiers PDF sur le serveur.
+Versionnement
+Git + GitHub
+Suivi des versions et sauvegarde du code source.
+Environnement
+local
+Laragon sous Windows
+Développement et tests sur poste local.
+8.1. Principe de fonctionnement technique
+Le navigateur envoie une requête à l'application Laravel. Les contrôleurs interrogent les modèles Eloquent et la base
+MySQL. Les vues Blade affichent les résultats. Les fichiers PDF sont conservés dans un espace privé du stockage
+Laravel ; une route dédiée vérifie l'existence du document puis déclenche son téléchargement.
+8.2. Environnement cible de développement
+Windows avec Laragon ; PHP 8.3 ou supérieur compatible avec la version de Laravel retenue ; Composer ; MySQL ;
+Node.js et NPM pour les ressources frontend si nécessaire ; Visual Studio Code ; Git.
+
+--- PAGE 6 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 6
+9. Exigences non fonctionnelles
+ Domaine
+Exigence
+Sécurité
+Authentification de l'administration ; contrôle des autorisations ; validation serveur des
+données et des fichiers ; protection CSRF ; requêtes paramétrées via l'ORM.
+Fichiers
+Accepter uniquement les PDF ; fixer une taille maximale configurable (20 Mo proposée
+pour le MVP) ; générer un nom de stockage sûr ; ne pas exposer directement le
+répertoire privé.
+Ergonomie
+Navigation claire et cohérente ; libellés en français ; parcours court pour trouver une
+épreuve.
+Compatibilité
+Prise en charge des navigateurs modernes et des écrans mobiles.
+Performance
+Pagination des listes volumineuses ; requêtes optimisées ; fichiers servis sans charger
+leur contenu en mémoire inutilement.
+Maintenance
+Code organisé selon les conventions Laravel ; configuration séparée par environnement
+; messages d'erreur compréhensibles.
+Sauvegarde
+Prévoir des sauvegardes régulières de la base de données et des fichiers PDF.
+10. Interfaces attendues
+ Accueil : nom de la plateforme, courte explication, champ de recherche et cartes des filières avec le nombre
+d'épreuves disponibles.
+ Page filière : nom de la filière et liste des matières associées.
+ Page matière : nom de la matière et liste des épreuves regroupées par année, avec action de téléchargement.
+ Connexion administration : formulaire de connexion sécurisé.
+ Tableau de bord : résumé des contenus et accès aux modules de gestion.
+ Gestion filières / matières / épreuves : listes, formulaires de création et modification, confirmations de
+suppression.
+11. Critères de validation et de recette
+Le MVP sera considéré comme fonctionnel lorsque les vérifications suivantes seront réussies :
+Test
+Résultat attendu
+Consulter l'accueil
+Les filières publiées sont affichées.
+Ouvrir une filière
+Seules les matières associées à cette filière sont affichées.
+Ouvrir une matière
+Les épreuves correspondantes sont visibles et classées par année.
+Télécharger un PDF
+Le bon document est téléchargé sans connexion étudiante.
+Rechercher
+Les filières et matières correspondant au terme saisi sont retrouvées.
+Accès à l'administration
+Un visiteur non authentifié ne peut pas accéder aux pages de gestion.
+Ajouter un document
+Un administrateur peut enregistrer un PDF avec son titre et son année.
+Envoyer un autre format
+Le fichier non PDF est refusé avec un message explicite.
+Supprimer une épreuve
+La fiche et le fichier associé sont supprimés de manière cohérente.
+
+--- PAGE 7 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 7
+Test
+Résultat attendu
+Affichage mobile
+Les pages restent utilisables sur smartphone.
+12. Planning prévisionnel
+ Phas
+e
+Travaux
+Livrable
+1
+Installation Laravel, configuration de l'environnement et
+connexion MySQL.
+Application locale opérationnelle.
+2
+Création des migrations, modèles et relations.
+Base de données structurée.
+3
+Authentification et protection de l'administration.
+Accès administrateur sécurisé.
+4
+CRUD des filières et matières ; gestion des associations.
+Modules de gestion opérationnels.
+5
+Upload PDF, classement par année et téléchargement.
+Bibliothèque documentaire
+fonctionnelle.
+6
+Pages publiques, recherche et adaptation responsive.
+Interface étudiant finalisée.
+7
+Tests, corrections, sauvegardes et mise en ligne.
+Version MVP déployée.
+Le délai dépendra du temps disponible, de l'expérience de l'équipe et des conditions d'hébergement. Une estimation de réalisation de 1
+à 3 semaines peut servir de première hypothèse pour un développeur travaillant régulièrement sur le MVP.
+
+--- PAGE 8 ---
+Cahier des charges fonctionnel et technique — Épreuves FSA
+Page 8
+13. Déploiement et exploitation
+Le site sera d'abord développé et testé en local avec Laragon. Après validation, il sera déployé sur un hébergement
+compatible avec la version de PHP et de Laravel retenue, disposant de MySQL, d'un accès HTTPS, d'un espace
+disque adapté aux PDF et de la possibilité de configurer les tâches et permissions nécessaires.
+Les éléments à prévoir avant la mise en production sont :
+ Nom de domaine et hébergement web.
+ Configuration des variables d'environnement de production.
+ Activation de HTTPS.
+ Configuration du stockage privé et des permissions.
+ Création du compte administrateur initial.
+ Sauvegardes et procédure de restauration.
+ Vérification des droits de diffusion des documents publiés.
+14. Risques et mesures de prévention
+ Risque
+Mesure proposée
+Documents erronés ou mal
+classés
+Vérification du titre, de la filière, de la matière et de l'année avant publication.
+Fichiers trop volumineux
+Taille maximale configurable et contrôle à l'envoi.
+Perte de documents
+Sauvegarde des PDF et de la base de données.
+Accès non autorisé à
+l'administration
+Authentification, middleware d'accès et mots de passe robustes.
+Droits de diffusion incertains
+Vérifier que les documents peuvent être hébergés et diffusés par la
+plateforme.
+15. Évolutions possibles
+Après la mise en service du MVP, la plateforme pourra évoluer vers des comptes étudiants, le dépôt de documents
+soumis à validation, les corrigés, les favoris, les statistiques détaillées, les filtres par semestre ou session et une
+recherche plus avancée. Ces évolutions seront étudiées séparément afin de préserver la simplicité de la première
+version.
+16. Conclusion
+Le projet Épreuves FSA a pour ambition de faciliter l'accès aux anciennes épreuves en proposant une bibliothèque
+numérique claire, structurée et accessible au public. La première version se concentre sur les besoins essentiels :
+parcourir les filières, retrouver les matières, consulter les épreuves par année et télécharger les PDF. Une
+administration sécurisée permettra de maintenir les contenus à jour. L'architecture proposée avec Laravel, Blade,
+Bootstrap et MySQL fournit une base cohérente pour réaliser cette première version et la faire évoluer
+progressivement.
+FIN DU CAHIER DES CHARGES
