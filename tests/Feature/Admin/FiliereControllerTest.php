@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\Niveau;
 use App\Models\Epreuve;
 use App\Models\Filiere;
 use App\Models\FiliereMatiere;
@@ -37,6 +38,30 @@ class FiliereControllerTest extends TestCase
             'slug' => 'genie-informatique',
             'description' => 'Parcours de test',
         ]);
+    }
+
+    public function test_filiere_list_shows_epreuves_by_level(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $filiere = Filiere::factory()->create(['nom' => 'Génie informatique']);
+        $association = FiliereMatiere::factory()->for($filiere)->create();
+        Epreuve::factory()->count(2)->create([
+            'filiere_matiere_id' => $association->id,
+            'niveau' => Niveau::L1,
+        ]);
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'niveau' => Niveau::M2,
+        ]);
+
+        $this->get(route('admin.filieres.index'))
+            ->assertOk()
+            ->assertSee('Niveaux')
+            ->assertSee('L1 · 2')
+            ->assertSee('M2 · 1')
+            ->assertSee(route('admin.epreuves.index', ['niveau' => 'L1']))
+            ->assertSee(route('admin.epreuves.index', ['niveau' => 'M2']));
     }
 
     public function test_duplicate_slug_is_rejected(): void

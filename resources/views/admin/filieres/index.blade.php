@@ -21,6 +21,7 @@
                         <th scope="col">Nom</th>
                         <th scope="col">Slug</th>
                         <th scope="col">Description</th>
+                        <th scope="col">Niveaux</th>
                         <th scope="col" class="text-end">Épreuves</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
@@ -31,6 +32,18 @@
                             <td class="fw-semibold">{{ $filiere->nom }}</td>
                             <td><code>{{ $filiere->slug }}</code></td>
                             <td class="text-body-secondary small">{{ $filiere->description ?? '—' }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach ($niveaux as $niveau)
+                                        @php($total = $filiere->{'epreuves_'.$niveau->value.'_count'})
+                                        <a href="{{ route('admin.epreuves.index', ['niveau' => $niveau->value]) }}"
+                                           class="badge {{ $total > 0 ? 'text-bg-secondary' : 'text-bg-light border text-body-secondary' }} text-decoration-none"
+                                           title="{{ $niveau->libelle() }} : {{ $total }} épreuve{{ $total > 1 ? 's' : '' }}">
+                                            {{ $niveau->value }} · {{ $total }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </td>
                             <td class="text-end">{{ $filiere->epreuves_count }}</td>
                             <td class="text-end">
                                 <a href="{{ route('admin.filieres.edit', $filiere) }}" class="btn btn-sm btn-outline-primary">

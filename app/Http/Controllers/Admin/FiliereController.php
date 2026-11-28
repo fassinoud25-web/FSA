@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Niveau;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFiliereRequest;
 use App\Http\Requests\UpdateFiliereRequest;
 use App\Models\Filiere;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -13,11 +15,22 @@ class FiliereController extends Controller
 {
     public function index(): View
     {
-        $filieres = Filiere::withCount('epreuves')
+        $niveaux = Niveau::cases();
+
+        $countsParNiveau = collect($niveaux)
+            ->mapWithKeys(fn (Niveau $niveau): array => [
+                'epreuves as epreuves_'.$niveau->value.'_count' => fn (Builder $query): Builder => $query->where('niveau', $niveau->value),
+            ])
+            ->all();
+
+        $filieres = Filiere::withCount(['epreuves', ...$countsParNiveau])
             ->orderBy('nom')
             ->paginate(15);
 
-        return view('admin.filieres.index', compact('filieres'));
+        return view('admin.filieres.index', [
+            'filieres' => $filieres,
+            'niveaux' => $niveaux,
+        ]);
     }
 
     public function create(): View
