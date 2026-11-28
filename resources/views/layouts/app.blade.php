@@ -9,13 +9,17 @@
     <style>
         body { min-height: 100vh; display: flex; flex-direction: column; }
         main { flex: 1 0 auto; }
+        .brand-logo { max-height: 2.5rem; width: auto; }
+        .footer-logo { max-height: 1.75rem; width: auto; }
     </style>
     @stack('styles')
 </head>
 <body>
     <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
         <div class="container">
-            <a class="navbar-brand fw-semibold" href="{{ route('home') }}">{{ config('app.name') }}</a>
+            <a class="navbar-brand d-inline-flex align-items-center" href="{{ route('home') }}" aria-label="Épreuves FSA">
+                <img src="{{ asset('images/fsa-uac.png') }}" alt="Épreuves FSA" class="brand-logo">
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipale"
                     aria-controls="navPrincipale" aria-expanded="false" aria-label="Basculer la navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -51,7 +55,10 @@
     </main>
 
     <footer class="bg-body-tertiary border-top py-3 text-center small text-body-secondary">
-        {{ config('app.name') }} — Anciennes épreuves de la FSA
+        <div class="d-inline-flex align-items-center justify-content-center gap-2">
+            <img src="{{ asset('images/fsa-uac.png') }}" alt="Épreuves FSA" class="footer-logo">
+            <span>Anciennes épreuves de la FSA</span>
+        </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -62,6 +62,14 @@ class PublicBrowseTest extends TestCase
             ->assertSee(route('epreuves.download', $epreuve));
     }
 
+    public function test_home_displays_the_fsa_logo(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('alt="Épreuves FSA"', false)
+            ->assertSee(asset('images/fsa-uac.png'));
+    }
+
     public function test_unknown_filiere_returns_not_found(): void
     {
         $this->get('/filieres/filiere-inexistante')
