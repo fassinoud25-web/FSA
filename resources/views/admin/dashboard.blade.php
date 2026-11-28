@@ -37,6 +37,43 @@
         </div>
     </div>
 
+    <h2 class="h5 mb-3">Cycles et niveaux</h2>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+        @foreach ($cycles as $cycle)
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <h3 class="h6 mb-1">{{ $cycle['libelle'] }}</h3>
+                                <p class="text-body-secondary small mb-0">
+                                    {{ $cycle['total'] }} épreuve{{ $cycle['total'] > 1 ? 's' : '' }}
+                                </p>
+                            </div>
+                            <span class="badge text-bg-primary rounded-pill">{{ $cycle['total'] }}</span>
+                        </div>
+
+                        <div class="list-group list-group-flush mt-3">
+                            @foreach ($cycle['niveaux'] as $niveau)
+                                <a href="{{ route('admin.epreuves.index', ['niveau' => $niveau->value]) }}"
+                                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+                                    <span>
+                                        {{ $niveau->libelle() }}
+                                        <small class="text-body-secondary ms-1">{{ $niveau->value }}</small>
+                                    </span>
+                                    <span class="badge text-bg-light border">
+                                        {{ $epreuvesParNiveau->get($niveau->value, 0) }}
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
     <div class="list-group">
         <a class="list-group-item list-group-item-action" href="{{ route('admin.filieres.index') }}">
             Gérer les filières

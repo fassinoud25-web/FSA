@@ -81,7 +81,7 @@ Le paramètre `niveau` est propagé dans le fil d’Ariane et les liens du parco
 ### Administration
 
 - `/admin/login` : connexion (tentatives limitées)
-- `/admin` : tableau de bord
+- `/admin` : tableau de bord avec cartes « Licences » et « Masters » et liens vers les épreuves filtrées par niveau
 - `/admin/filieres`, `/admin/matieres`, `/admin/epreuves` : CRUD complet
 
 Chaque épreuve porte un niveau obligatoire, choisi dans une liste fixe ; la liste des épreuves peut être filtrée par niveau. Une filière ou une matière qui possède encore des épreuves ne peut pas être supprimée. Les associations filière/matière sont gérées depuis la fiche matière.

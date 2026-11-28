@@ -59,7 +59,7 @@ Référence : `docs/design-mvp.md` (design initial) et `Cahier_des_charges_Epreu
 - `StoreEpreuveRequest` : `'niveau' => ['required', Rule::enum(Niveau::class)]` avec message français ; `UpdateEpreuveRequest` hérite.
 - Formulaires création/édition : `<select name="niveau">` alimenté par `Niveau::options()`, valeur par défaut `L1`.
 - `EpreuveController` : persistance du niveau dans `store()` et `update()` ; filtre `?niveau=` dans `index()` en plus du filtre `association`, avec `withQueryString()` pour la pagination.
-- Liste admin : badge niveau sur chaque ligne et sélecteur de filtre. Tableau de bord inchangé.
+- Liste admin : badge niveau sur chaque ligne et sélecteur de filtre. Tableau de bord : cartes « Licences » et « Masters » avec compteurs par niveau et liens vers la liste filtrée.
 
 ### 4.4 Cas limites et erreurs
 
