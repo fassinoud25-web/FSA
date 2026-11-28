@@ -23,7 +23,13 @@
                                     type="button" data-bs-toggle="collapse" data-bs-target="#cycle-{{ $cycle['id'] }}"
                                     aria-expanded="false" aria-controls="cycle-{{ $cycle['id'] }}">
                                 <span>{{ $cycle['libelle'] }}</span>
-                                <span class="chevron" aria-hidden="true">⌄</span>
+                                <span class="chevron" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none"
+                                         stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <path d="m5 7.5 5 5 5-5"/>
+                                    </svg>
+                                </span>
                             </button>
 
                             <div class="collapse mt-3" id="cycle-{{ $cycle['id'] }}">
