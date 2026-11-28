@@ -31,6 +31,14 @@ php artisan admin:create admin@fsa.local --name=Admin
 
 La commande demande le mot de passe s’il n’est pas fourni avec `--password=` (8 caractères minimum).
 
+Pour peupler l’application avec un catalogue de démonstration :
+
+```bash
+php artisan db:seed
+```
+
+Le seeder est idempotent : il crée 10 filières (`Filière 1` à `Filière 10`, slugs `filiere-1` à `filiere-10`), 10 matières (`Matière 1` à `Matière 10`, codes `MAT1` à `MAT10`), associe chaque matière à chaque filière et génère une épreuve PDF de 2024 par association (100 fichiers). Un second passage ne duplique rien et ne recrée que les fichiers manquants.
+
 Lancer le serveur de développement :
 
 ```bash
