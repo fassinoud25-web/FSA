@@ -24,8 +24,8 @@ Référence : `docs/design-niveaux.md` (design validé le 28 novembre 2026).
 - Livrable : 45 épreuves en base, 45 PDF présents sur le disque privé.
 
 ### Phase 3 — Interface publique
-- `HomeController` : validation de `?niveau=`, filtrage des filières et compteurs associés ; gestion du niveau invalide (404).
-- `home.blade.php` : deux panneaux avec chevrons Bootstrap, liens vers `?niveau=`, badge et lien de réinitialisation.
+- `HomeController` : validation de `?niveau=`, aucune filière sans niveau, filtrage des filières et compteurs associés après choix ; gestion du niveau invalide (404).
+- `home.blade.php` : deux panneaux avec chevrons Bootstrap et liens vers `?niveau=` quand aucun niveau n'est choisi ; après choix, uniquement les filières du niveau avec lien « Changer de niveau ».
 - `FiliereController@show` et `MatiereController@show` : propagation du niveau, masquage des matières vides, badge dans le fil d'Ariane et sur les cartes.
 - Livrable : parcours `Licences → L1 → Filière A → Matière 1 → épreuves` fonctionnel, sans nouvelle route.
 

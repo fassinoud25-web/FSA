@@ -15,31 +15,26 @@ class HomeController extends Controller
     {
         $niveau = $this->niveauDemande($request);
 
-        $query = Filiere::query();
+        $filieres = collect();
 
         if ($niveau !== null) {
-            $query->whereHas('epreuves', function (Builder $query) use ($niveau): void {
-                $query->where('niveau', $niveau->value);
-            });
-        }
-
-        $filieres = $query
-            ->withCount([
-                'matieres as matieres_filtrees_count' => function (Builder $query) use ($niveau): void {
-                    if ($niveau !== null) {
+            $filieres = Filiere::query()
+                ->whereHas('epreuves', function (Builder $query) use ($niveau): void {
+                    $query->where('niveau', $niveau->value);
+                })
+                ->withCount([
+                    'matieres as matieres_filtrees_count' => function (Builder $query) use ($niveau): void {
                         $query->whereHas('epreuves', function (Builder $query) use ($niveau): void {
                             $query->where('niveau', $niveau->value);
                         });
-                    }
-                },
-                'epreuves as epreuves_filtrees_count' => function (Builder $query) use ($niveau): void {
-                    if ($niveau !== null) {
+                    },
+                    'epreuves as epreuves_filtrees_count' => function (Builder $query) use ($niveau): void {
                         $query->where('niveau', $niveau->value);
-                    }
-                },
-            ])
-            ->orderBy('nom')
-            ->get();
+                    },
+                ])
+                ->orderBy('nom')
+                ->get();
+        }
 
         return view('public.home', [
             'filieres' => $filieres,

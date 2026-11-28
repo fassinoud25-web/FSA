@@ -70,8 +70,8 @@ Les fichiers sont enregistrés sous `epreuves/{annee}/{nom-aleatoire}.pdf` et ne
 
 ### Public
 
-- `/` : chevrons « Licences » et « Masters » révélant les niveaux, puis liste des filières avec compteurs
-- `/?niveau=L1` : filières filtrées sur un niveau (`L1`, `L2`, `L3`, `M1`, `M2`)
+- `/` : uniquement les chevrons « Licences » et « Masters » révélant les niveaux ; aucune filière affichée
+- `/?niveau=L1` : filières filtrées sur le niveau choisi (`L1`, `L2`, `L3`, `M1`, `M2`) et lien « Changer de niveau »
 - `/filieres/{slug}` : matières d’une filière, filtrables avec `?niveau=…`
 - `/filieres/{slug}/matieres/{code}` : épreuves du niveau demandé regroupées par année, avec recherche locale insensible à la casse et aux accents
 - `/telecharger/{epreuve}` : téléchargement du PDF

@@ -78,7 +78,7 @@ class DemoSeederTest extends TestCase
 
         $this->seed(DemoSeeder::class);
 
-        $this->get(route('home'))
+        $this->get(route('home', ['niveau' => 'L1']))
             ->assertOk()
             ->assertSee('Filière A');
         $this->get(route('filieres.show', 'filiere-a'))

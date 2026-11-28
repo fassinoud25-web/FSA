@@ -7,8 +7,8 @@ Référence : `docs/design-mvp.md` (design initial) et `Cahier_des_charges_Epreu
 
 1. On ajoute un **niveau obligatoire** à chaque épreuve : `L1`, `L2`, `L3` (cycle **Licence**) et `M1`, `M2` (cycle **Master**).
 2. Le cycle est **déduit du niveau** ; les valeurs sont fixes dans le code (enum PHP), sans table ni CRUD supplémentaire.
-3. **Aucune page dédiée aux niveaux** : l'accueil affiche deux blocs « Licences » et « Masters » avec un **chevron** qui révèle les niveaux.
-4. Choisir un niveau filtre l'accueil et le parcours : **niveau → filière → matière → épreuves regroupées par année**.
+3. **Aucune page dédiée aux niveaux** : l'accueil affiche uniquement deux blocs « Licences » et « Masters » avec un **chevron** qui révèle les niveaux ; aucune filière n'est visible à cette étape.
+4. Choisir un niveau remplace le sélecteur par les filières de ce niveau et filtre le parcours : **niveau → filière → matière → épreuves regroupées par année**.
 5. Les filières et matières restent **globales et partagées** entre les niveaux (3 chacune actuellement) ; chaque niveau contient les 9 couples, soit **45 épreuves de démonstration**.
 6. L'administration dispose d'un champ niveau obligatoire sur les épreuves et d'un filtre par niveau dans la liste.
 7. Contraintes inchangées : petit volume (~50–200 PDF), recherche JavaScript locale, PDF sur disque privé, admin authentifié, aucun SLA.
@@ -34,6 +34,7 @@ Référence : `docs/design-mvp.md` (design initial) et `Cahier_des_charges_Epreu
 | D24 | Idempotence du seeder sur `association + niveau + année` | Idempotence sur le seul titre | Évite les doublons entre niveaux et reste stable même si le nom affiché d'une filière change. |
 | D25 | Parcours public `niveau → filière → matière`, filtre propagé dans les liens | Vue globale toutes épreuves, page niveau intermédiaire | Parcours choisi par l'utilisateur, sans écran supplémentaire. |
 | D26 | Administration : `<select>` niveau + filtre de liste, pas de CRUD niveau | Gestion administrable des cycles/niveaux | Cohérent avec D21 et avec la taille du catalogue. |
+| D27 | Accueil limité à « Licences » et « Masters » ; filières affichées seulement après choix d'un niveau | Afficher chevrons et filières ensemble | L'utilisateur veut un parcours en deux étapes, sans filière visible avant la sélection. |
 
 ## 4. Design final
 
@@ -47,8 +48,8 @@ Référence : `docs/design-mvp.md` (design initial) et `Cahier_des_charges_Epreu
 
 ### 4.2 Interface publique
 
-- Accueil : deux panneaux « Licences » et « Masters » avec chevron Bootstrap (`collapse`) ; les niveaux sont des liens `route('home', ['niveau' => 'L1'])`.
-- `HomeController@index` valide `?niveau=` via `Niveau::tryFrom()` (invalide → 404). Avec un niveau actif : seules les filières ayant des épreuves à ce niveau, compteurs recalculés, badge du niveau et lien « Tous les niveaux ».
+- Accueil sans niveau : uniquement deux panneaux « Licences » et « Masters » avec chevron Bootstrap (`collapse`) ; les niveaux sont des liens `route('home', ['niveau' => 'L1'])` ; aucune requête ni carte de filière.
+- `HomeController@index` valide `?niveau=` via `Niveau::tryFrom()` (invalide → 404). Avec un niveau actif : le sélecteur est remplacé par les filières ayant des épreuves à ce niveau, compteurs recalculés, badge du niveau et lien « Changer de niveau ».
 - `FiliereController@show` et `MatiereController@show` acceptent et propagent le même paramètre ; les matières sans épreuve au niveau demandé sont masquées ; le regroupement par année reste inchangé.
 - Fil d'Ariane : `Accueil › Licences › L1 › Filière A › Matière 1`.
 - Le filtrage JavaScript local existant (casse et accents) continue de s'appliquer aux épreuves affichées.

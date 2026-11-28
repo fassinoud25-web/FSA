@@ -14,17 +14,40 @@ class PublicBrowseTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_home_lists_filieres(): void
+    public function test_home_hides_filieres_when_no_level_is_chosen(): void
     {
-        Filiere::factory()->create([
+        $filiere = Filiere::factory()->create([
             'nom' => 'Génie informatique',
             'slug' => 'genie-informatique',
         ]);
 
         $this->get(route('home'))
             ->assertOk()
+            ->assertSee('Licences')
+            ->assertSee('Masters')
+            ->assertDontSee('Génie informatique')
+            ->assertDontSee(route('filieres.show', $filiere));
+    }
+
+    public function test_home_shows_filieres_and_hides_the_cycle_selector_for_a_chosen_level(): void
+    {
+        $filiere = Filiere::factory()->create([
+            'nom' => 'Génie informatique',
+            'slug' => 'genie-informatique',
+        ]);
+        $association = FiliereMatiere::factory()->for($filiere)->create();
+        Epreuve::factory()->create([
+            'filiere_matiere_id' => $association->id,
+            'niveau' => Niveau::L1,
+        ]);
+
+        $this->get(route('home', ['niveau' => 'L1']))
+            ->assertOk()
+            ->assertSee('Filières — Licence 1')
             ->assertSee('Génie informatique')
-            ->assertSee(route('filieres.show', 'genie-informatique'));
+            ->assertSee(route('filieres.show', ['filiere' => $filiere, 'niveau' => 'L1']))
+            ->assertDontSee('Choisir un niveau')
+            ->assertDontSee('data-bs-target="#cycle-licences"', false);
     }
 
     public function test_filiere_page_lists_only_its_associated_matieres(): void
