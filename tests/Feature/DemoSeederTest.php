@@ -15,17 +15,17 @@ class DemoSeederTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_demo_seeder_creates_ten_filieres_and_ten_matieres(): void
+    public function test_demo_seeder_creates_three_filieres_and_three_matieres(): void
     {
         Storage::fake(config('epreuves.disk'));
 
         $this->seed(DemoSeeder::class);
 
-        $this->assertSame(10, Filiere::count());
-        $this->assertSame(10, Matiere::count());
-        $this->assertSame(100, FiliereMatiere::count());
-        $this->assertDatabaseHas('filieres', ['nom' => 'Filière 1', 'slug' => 'filiere-1']);
-        $this->assertDatabaseHas('matieres', ['nom' => 'Matière 10', 'code' => 'MAT10']);
+        $this->assertSame(3, Filiere::count());
+        $this->assertSame(3, Matiere::count());
+        $this->assertSame(9, FiliereMatiere::count());
+        $this->assertDatabaseHas('filieres', ['nom' => 'Filière A', 'slug' => 'filiere-a']);
+        $this->assertDatabaseHas('matieres', ['nom' => 'Matière 3', 'code' => 'MAT3']);
     }
 
     public function test_demo_seeder_creates_one_valid_pdf_per_association(): void
@@ -36,7 +36,7 @@ class DemoSeederTest extends TestCase
 
         $epreuves = Epreuve::all();
 
-        $this->assertCount(100, $epreuves);
+        $this->assertCount(9, $epreuves);
         $epreuves->each(function (Epreuve $epreuve): void {
             Storage::disk(config('epreuves.disk'))->assertExists($epreuve->fichier);
         });
@@ -54,10 +54,10 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
         $this->seed(DemoSeeder::class);
 
-        $this->assertSame(10, Filiere::count());
-        $this->assertSame(10, Matiere::count());
-        $this->assertSame(100, FiliereMatiere::count());
-        $this->assertSame(100, Epreuve::count());
+        $this->assertSame(3, Filiere::count());
+        $this->assertSame(3, Matiere::count());
+        $this->assertSame(9, FiliereMatiere::count());
+        $this->assertSame(9, Epreuve::count());
     }
 
     public function test_seeded_catalog_is_browsable_and_downloadable(): void
@@ -68,11 +68,11 @@ class DemoSeederTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Filière 1');
-        $this->get(route('filieres.show', 'filiere-1'))
+            ->assertSee('Filière A');
+        $this->get(route('filieres.show', 'filiere-a'))
             ->assertOk()
             ->assertSee('Matière 1');
-        $this->get(route('filieres.matieres.show', ['filiere-1', 'MAT1']))
+        $this->get(route('filieres.matieres.show', ['filiere-a', 'MAT1']))
             ->assertOk()
             ->assertSee('2024');
 

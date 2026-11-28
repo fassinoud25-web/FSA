@@ -37,7 +37,7 @@ Pour peupler l’application avec un catalogue de démonstration :
 php artisan db:seed
 ```
 
-Le seeder est idempotent : il crée 10 filières (`Filière 1` à `Filière 10`, slugs `filiere-1` à `filiere-10`), 10 matières (`Matière 1` à `Matière 10`, codes `MAT1` à `MAT10`), associe chaque matière à chaque filière et génère une épreuve PDF de 2024 par association (100 fichiers). Un second passage ne duplique rien et ne recrée que les fichiers manquants.
+Le seeder est idempotent : il crée 3 filières (`Filière A`, `Filière 2`, `Filière 3`), 3 matières (`Matière 1` à `Matière 3`, codes `MAT1` à `MAT3`), associe chaque matière à chaque filière et génère une épreuve PDF de 2024 par association (9 fichiers). Un second passage ne duplique rien et ne recrée que les fichiers manquants.
 
 Lancer le serveur de développement :
 

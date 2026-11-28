@@ -15,9 +15,13 @@ class DemoSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    private const NOMBRE_FILIERES = 10;
+    private const FILIERES = [
+        ['nom' => 'Filière A', 'slug' => 'filiere-a'],
+        ['nom' => 'Filière 2', 'slug' => 'filiere-2'],
+        ['nom' => 'Filière 3', 'slug' => 'filiere-3'],
+    ];
 
-    private const NOMBRE_MATIERES = 10;
+    private const NOMBRE_MATIERES = 3;
 
     private const ANNEE = 2024;
 
@@ -40,11 +44,13 @@ class DemoSeeder extends Seeder
             return [$numero => $matiere];
         });
 
-        foreach (range(1, self::NOMBRE_FILIERES) as $numeroFiliere) {
+        foreach (self::FILIERES as $index => $filiereDemo) {
+            $numeroFiliere = $index + 1;
+
             $filiere = Filiere::updateOrCreate(
-                ['slug' => "filiere-{$numeroFiliere}"],
+                ['slug' => $filiereDemo['slug']],
                 [
-                    'nom' => "Filière {$numeroFiliere}",
+                    'nom' => $filiereDemo['nom'],
                     'description' => "Filière de démonstration n°{$numeroFiliere}.",
                 ],
             );
@@ -57,7 +63,6 @@ class DemoSeeder extends Seeder
 
                 $this->ensureEpreuve(
                     $disk,
-                    $filiere,
                     $matiere,
                     $association,
                     $numeroFiliere,
@@ -72,13 +77,12 @@ class DemoSeeder extends Seeder
      */
     private function ensureEpreuve(
         Filesystem $disk,
-        Filiere $filiere,
         Matiere $matiere,
         FiliereMatiere $association,
         int $numeroFiliere,
         int $numeroMatiere,
     ): void {
-        $titre = sprintf('Épreuve %s — %s %d', $filiere->nom, $matiere->nom, self::ANNEE);
+        $titre = sprintf('Épreuve Filière %d — %s %d', $numeroFiliere, $matiere->nom, self::ANNEE);
         $fichier = sprintf(
             '%s/%d/demo-f%d-m%d.pdf',
             config('epreuves.directory'),
